@@ -135,6 +135,34 @@
   .btn-xlsx:focus-visible{outline:2px solid var(--accent); outline-offset:2px;}
   .btn-xlsx-msg{display:block; min-height:1em; margin-top:4px; font-size:11px; color:var(--ink-3);}
 
+
+  /* ---------- Cambios en el año ---------- */
+  :root{--c3:#2F6FD6; --c2:#3E9B5B; --c1:#EE9A72; --c0:#C9C6B4;}
+  .kpi.c3line{border-top:3px solid var(--c3);} .kpi.c2line{border-top:3px solid var(--c2);}
+  .kpi.c1line{border-top:3px solid var(--c1);} .kpi.c0line{border-top:3px solid var(--c0);}
+  .cb-grid{display:grid; grid-template-columns:1fr 1.25fr; gap:16px; align-items:start;}
+  .cb-row{display:grid; grid-template-columns:minmax(120px,1.1fr) 110px minmax(150px,1.4fr); gap:12px; align-items:center; padding:7px 18px; border-bottom:1px solid var(--border); font-size:12.5px;}
+  .cb-row:last-child{border-bottom:none;}
+  .cb-row .nm{font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .cb-row .nm small{display:block; white-space:nowrap; font-weight:400; color:var(--ink-3); font-size:11px;}
+  .cb-bar{display:flex; gap:3px; height:14px;}
+  .cb-bar i{flex:1; border-radius:3px; background:var(--surface-2); border:1px solid var(--border);}
+  .cb-bar.n1 i:nth-child(-n+1){background:var(--c1); border-color:var(--c1);}
+  .cb-bar.n2 i:nth-child(-n+2){background:var(--c2); border-color:var(--c2);}
+  .cb-bar.n3 i:nth-child(-n+3){background:var(--c3); border-color:var(--c3);}
+  .cb-life{font-family:var(--font-mono); font-size:11px; color:var(--ink-2);}
+  .cb-life .track{height:6px; border-radius:3px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden; margin-top:3px;}
+  .cb-life .track b{display:block; height:100%; background:var(--good);}
+  .pct{display:flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:12px;}
+  .pct .track{flex:1; min-width:60px; height:8px; border-radius:3px; background:var(--surface-2); border:1px solid var(--border); overflow:hidden;}
+  .pct .track b{display:block; height:100%;}
+  .pct.lo .track b{background:var(--critical);} .pct.mid .track b{background:var(--warning);} .pct.hi .track b{background:var(--good);}
+  .cb-note{font-size:12px; color:var(--ink-2); margin:14px 2px 0; line-height:1.5;}
+  .cb-legend{display:flex; gap:14px; font-size:11.5px; color:var(--ink-2); flex-wrap:wrap;}
+  .cb-legend span{display:inline-flex; align-items:center; gap:5px;}
+  .cb-legend i{width:12px; height:10px; border-radius:2px; display:inline-block;}
+  @media (max-width: 980px){ .cb-grid{grid-template-columns:1fr;} .cb-row{grid-template-columns:110px 1fr; } .cb-row .cb-life{grid-column:1 / -1;} }
+
   /* ---------- KPI strip ---------- */
   .kpis{
     display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:24px;
@@ -332,6 +360,7 @@
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" data-tab="resumen" aria-selected="true">Resumen</button>
     <button class="tab" role="tab" data-tab="planilla" aria-selected="false">Planilla de horómetros <span class="badge" id="tabBadge"></span></button>
+    <button class="tab" role="tab" data-tab="cambios" aria-selected="false">Cambios en el año</button>
   </div>
 
   <section id="tab-resumen">
@@ -421,6 +450,36 @@
     </div>
   </section>
 
+  <section id="tab-cambios" hidden>
+    <div class="kpis" id="cbKpis"></div>
+    <div class="cb-grid">
+      <div class="card">
+        <div class="card-head">
+          <h3>Cambios por bomba en <span id="cbAnio"></span></h3>
+          <p>Cada casilla es un cambio de la bomba en el año. A la derecha, las horas que lleva la unidad instalada hoy, contra su plan.</p>
+          <div class="cb-legend" style="margin-top:8px;">
+            <span><i style="background:var(--c3)"></i>3 cambios</span><span><i style="background:var(--c2)"></i>2 cambios</span><span><i style="background:var(--c1)"></i>1 cambio</span>
+          </div>
+        </div>
+        <div id="cbBars"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h3>¿Cuánto duró la unidad que salió?</h3>
+          <p>Cambios registrados desde que se lleva este panel: horas que alcanzó la unidad retirada (última lectura antes del cambio) contra su plan.</p>
+          <div class="cb-legend" style="margin-top:8px;">
+            <span><i style="background:var(--good)"></i>90% o más del plan</span><span><i style="background:var(--warning)"></i>50–89%</span><span><i style="background:var(--critical)"></i>menos de 50%</span>
+          </div>
+        </div>
+        <div class="tbl-wrap"><table>
+          <thead><tr><th>Fecha</th><th>Equipo</th><th>Horas logradas</th><th style="min-width:150px">% del plan</th><th>Nota</th></tr></thead>
+          <tbody id="cbReg"></tbody>
+        </table></div>
+      </div>
+    </div>
+    <p class="cb-note" id="cbFuente"></p>
+  </section>
+
   <footer>
     <span>Datos de <b>Horometros_Bombas_Planta_Flotacion.xlsx</b> — hojas Bombas Horizontales, Bombas Verticales y Molinos.</span>
     <span>Se actualiza cada lunes cuando se cargan las fotos de la planilla física.</span>
@@ -430,7 +489,7 @@
 
 <script>
 /* Reporte Excel "Sala de Control Horómetros" — usa ExcelJS. Misma función en la página y en el archivo semanal. */
-function buildReporteHorometros(ExcelJS, EQ, lastReading, hora){
+function buildReporteHorometros(ExcelJS, EQ, lastReading, hora, cambios){
   const C = {ink:"FF36424A", head:"FF36424A", headTxt:"FFFFFFFF", accent:"FFE55302", band:"FFF6F4EF",
     ok:"FF2E8B57", det:"FFC13832", listo:"FFF4AA00", prog:"FFC13832", okWash:"FFDDF1E4",
     warnWash:"FFFFF1C7", critWash:"FFF8DCDA", border:"FFC9CED1", white:"FFFFFFFF", grey:"FF5C6971"};
@@ -572,12 +631,52 @@ function buildReporteHorometros(ExcelJS, EQ, lastReading, hora){
     ws.getCell(nr,1).font = {italic:true,size:9,color:{argb:C.grey}};
     ws.pageSetup = {orientation:"landscape", fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:9};
   });
+
+  /* ---------- Cambios en el año ---------- */
+  const CB = cambios || (typeof CAMBIOS_ANIO!=="undefined" ? CAMBIOS_ANIO : null);
+  if(CB){
+    const CC = {3:"FF2F6FD6",2:"FF3E9B5B",1:"FFEE9A72"};
+    const W = wb.addWorksheet(`Cambios ${CB.anio}`, {views:[{state:"frozen", ySplit:4, showGridLines:false}], properties:{tabColor:{argb:CC[3]}}});
+    W.columns = [{width:24},{width:20},{width:14},{width:14},{width:16},{width:11},{width:12},{width:4},{width:13},{width:24},{width:14},{width:11},{width:12},{width:40}];
+    titulo(W, `Cambios de bomba en ${CB.anio}`, `Lectura: ${lectura}  ·  ${CB.fuente}`, 14);
+    header(W.getRow(4), ["Equipo","Línea",`Cambios ${CB.anio}`,"Última cambio","Horas unidad actual","Plan (h)","% del plan"]);
+    const lst = EQ.filter(e=>CB.conteo[e.desc]!==undefined).sort((a,b)=>CB.conteo[b.desc]-CB.conteo[a.desc] || a.desc.localeCompare(b.desc));
+    lst.forEach((e,i)=>{
+      const row = W.getRow(5+i), k = CB.conteo[e.desc];
+      row.getCell(1).value = e.desc; row.getCell(1).font = {bold:true};
+      row.getCell(2).value = lab(e.hoja);
+      const c = row.getCell(3); c.value = k; c.alignment = {horizontal:"center"}; c.font = {bold:true, color:{argb: k?C.white:C.grey}};
+      if(k) c.fill = fill(CC[k]);
+      const d = row.getCell(4); d.value = toDate(e.ultimacambio); d.numFmt = "dd/mm/yyyy"; d.alignment = {horizontal:"center"};
+      row.getCell(5).value = e.funcionado; row.getCell(5).numFmt = "#,##0";
+      row.getCell(6).value = e.plan; row.getCell(6).numFmt = "#,##0";
+      const p = row.getCell(7); p.value = e.plan ? e.funcionado/e.plan : null; p.numFmt = "0%"; p.alignment = {horizontal:"center"};
+      for(let j=1;j<=7;j++) row.getCell(j).border = box;
+    });
+    header(W.getRow(4), ["Equipo","Línea",`Cambios ${CB.anio}`,"Última cambio","Horas unidad actual","Plan (h)","% del plan"]);
+    ["Fecha cambio","Equipo","Horas logradas","Plan (h)","% del plan","Nota"].forEach((h,j)=>{ const c=W.getRow(4).getCell(9+j); c.value=h; c.font={bold:true,color:{argb:C.headTxt}}; c.fill=fill(C.head); c.alignment={horizontal:"center",vertical:"middle",wrapText:true}; c.border=box; });
+    [...CB.registro].sort((a,b)=>b.fecha.localeCompare(a.fecha)).forEach((r,i)=>{
+      const row = W.getRow(5+i);
+      const f = row.getCell(9); f.value = toDate(r.fecha); f.numFmt = "dd/mm/yyyy"; f.alignment = {horizontal:"center"};
+      row.getCell(10).value = r.equipo; row.getCell(10).font = {bold:true};
+      row.getCell(11).value = r.horas; row.getCell(11).numFmt = "#,##0";
+      row.getCell(12).value = r.plan; row.getCell(12).numFmt = "#,##0";
+      const p = row.getCell(13);
+      if(r.horas!=null){ const v = r.horas/r.plan; p.value = v; p.numFmt = "0%"; p.font = {bold:true, color:{argb:C.white}}; p.fill = fill(v>=0.9?C.ok:v>=0.5?C.listo:C.det); }
+      else { p.value = "sin dato"; p.font = {italic:true, color:{argb:C.grey}}; }
+      p.alignment = {horizontal:"center"};
+      row.getCell(14).value = r.nota || "";
+      for(let j=9;j<=14;j++) row.getCell(j).border = box;
+    });
+    W.pageSetup = {orientation:"landscape", fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:9};
+  }
   R.pageSetup = {orientation:"landscape", fitToPage:true, fitToWidth:1, fitToHeight:0, paperSize:9};
   return wb;
 }
 </script>
 <script>
 const EQUIPOS = [{"hoja":"Molinos","desc":"Molino Vertical 1","modelo":null,"ultimacambio":"2026-11-02","funcionado":656,"detenido":26,"plan":3500,"restante":2844,"fechaprox":"2027-03-28","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Molinos","desc":"Molino Vertical 2","modelo":null,"ultimacambio":"2026-08-26","funcionado":2204,"detenido":null,"plan":3500,"restante":1296,"fechaprox":"2027-01-23","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Molinos","desc":"Molino Vertical 3","modelo":null,"ultimacambio":"2026-05-23","funcionado":4377,"detenido":128,"plan":3500,"restante":-877,"fechaprox":"2026-10-20","estado":"PROGRAMAR","estadoactual":"OPERANDO"},{"hoja":"Molinos","desc":"Molino Repaso 24","modelo":null,"ultimacambio":"2026-10-02","funcionado":895,"detenido":null,"plan":12000,"restante":11105,"fechaprox":"2028-03-06","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Molinos","desc":"Molino Repaso 25","modelo":null,"ultimacambio":"2025-01-26","funcionado":11773,"detenido":null,"plan":12000,"restante":227,"fechaprox":"2026-12-09","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 1","modelo":"VMS","ultimacambio":"2026-09-05","funcionado":1134,"detenido":846,"plan":8760,"restante":7626,"fechaprox":"2027-10-09","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 2","modelo":"HAZLETON","ultimacambio":"2026-04-12","funcionado":3628,"detenido":1804,"plan":8760,"restante":5132,"fechaprox":"2027-06-27","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 3","modelo":"VMS","ultimacambio":"2025-11-23","funcionado":7707,"detenido":1086,"plan":8760,"restante":1053,"fechaprox":"2027-01-08","estado":"PROGRAMAR","estadoactual":"DETENIDA"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 4","modelo":"VMS","ultimacambio":"2026-04-13","funcionado":4852,"detenido":556,"plan":8760,"restante":3908,"fechaprox":"2027-05-07","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 5","modelo":"HAZLETON","ultimacambio":"2026-10-09","funcionado":910,"detenido":255,"plan":8760,"restante":7850,"fechaprox":"2027-10-19","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 6","modelo":"VMS","ultimacambio":"2025-11-09","funcionado":6952,"detenido":2177,"plan":8760,"restante":1808,"fechaprox":"2027-02-09","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 7","modelo":"VMS","ultimacambio":"2026-06-27","funcionado":3373,"detenido":287,"plan":8760,"restante":5387,"fechaprox":"2027-07-08","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 8","modelo":"VMS","ultimacambio":"2026-02-17","funcionado":6257,"detenido":472,"plan":8760,"restante":2503,"fechaprox":"2027-03-10","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 9","modelo":"HAZLETON","ultimacambio":"2026-10-31","funcionado":589,"detenido":48,"plan":8760,"restante":8171,"fechaprox":"2027-11-01","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 10","modelo":"VMS","ultimacambio":"2026-10-31","funcionado":369,"detenido":268,"plan":8760,"restante":8391,"fechaprox":"2027-11-10","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Verticales","desc":"Bba Vertical 11","modelo":"HAZLETON","ultimacambio":"2024-09-30","funcionado":7156,"detenido":11664,"plan":8760,"restante":1604,"fechaprox":"2027-01-31","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba B1","modelo":"14x12","ultimacambio":"2026-11-23","funcionado":68,"detenido":109,"plan":7000,"restante":6932,"fechaprox":"2027-09-14","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba B2","modelo":"14x12","ultimacambio":"2026-04-10","funcionado":4967,"detenido":657,"plan":7000,"restante":2033,"fechaprox":"2027-02-22","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba B3","modelo":"14x12","ultimacambio":"2026-05-26","funcionado":2393,"detenido":2128,"plan":7000,"restante":4607,"fechaprox":"2027-06-09","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba E1","modelo":"14x12","ultimacambio":"2025-02-15","funcionado":3223,"detenido":12436,"plan":7000,"restante":3777,"fechaprox":"2027-05-06","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba E2","modelo":"14x12","ultimacambio":"2026-09-23","funcionado":937,"detenido":705,"plan":7000,"restante":6063,"fechaprox":"2027-08-09","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba E3","modelo":"14x12","ultimacambio":"2026-07-12","funcionado":1134,"detenido":2259,"plan":7000,"restante":5866,"fechaprox":"2027-08-01","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba L1","modelo":"10x10","ultimacambio":"2026-08-02","funcionado":2848,"detenido":41,"plan":7000,"restante":4152,"fechaprox":"2027-05-22","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba L2","modelo":"10x10","ultimacambio":"2026-05-06","funcionado":4874,"detenido":126,"plan":7000,"restante":2126,"fechaprox":"2027-02-26","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba K2","modelo":"14x12","ultimacambio":"2025-05-22","funcionado":6802,"detenido":6574,"plan":7000,"restante":198,"fechaprox":"2026-12-08","estado":"PROGRAMAR","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba K3","modelo":"14x12","ultimacambio":"2026-01-11","funcionado":5260,"detenido":2502,"plan":7000,"restante":1740,"fechaprox":"2027-02-10","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba J3","modelo":"14x12","ultimacambio":"2026-08-30","funcionado":1019,"detenido":1198,"plan":7000,"restante":5981,"fechaprox":"2027-08-06","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba J4","modelo":"14x12","ultimacambio":"2026-04-27","funcionado":1481,"detenido":3736,"plan":7000,"restante":5519,"fechaprox":"2027-07-17","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba I1","modelo":"10x10","ultimacambio":"2026-07-19","funcionado":2581,"detenido":644,"plan":7000,"restante":4419,"fechaprox":"2027-06-02","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba I2","modelo":"10x10","ultimacambio":"2026-09-07","funcionado":1954,"detenido":72,"plan":7000,"restante":5046,"fechaprox":"2027-06-28","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba I3","modelo":"10x10","ultimacambio":"2026-08-01","funcionado":861,"detenido":2051,"plan":7000,"restante":6139,"fechaprox":"2027-08-12","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba H1","modelo":"10x10","ultimacambio":"2026-10-13","funcionado":1161,"detenido":213,"plan":7000,"restante":5839,"fechaprox":"2027-07-31","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba H2","modelo":"10x10","ultimacambio":"2026-10-31","funcionado":592,"detenido":138,"plan":7000,"restante":6408,"fechaprox":"2027-08-24","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba H3","modelo":"10x10","ultimacambio":"2026-10-26","funcionado":373,"detenido":476,"plan":7000,"restante":6627,"fechaprox":"2027-09-02","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba H4","modelo":"10x10","ultimacambio":"2025-10-21","funcionado":1005,"detenido":8724,"plan":7000,"restante":5995,"fechaprox":"2027-08-06","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba 101","modelo":"14x12","ultimacambio":"2025-05-09","funcionado":4627,"detenido":9061,"plan":7000,"restante":2373,"fechaprox":"2027-03-08","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba 102","modelo":"14x12","ultimacambio":"2024-11-14","funcionado":10925,"detenido":6984,"plan":7000,"restante":-3925,"fechaprox":"2026-06-19","estado":"PROGRAMAR","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba 105","modelo":"16x14","ultimacambio":"2026-05-20","funcionado":4057,"detenido":608,"plan":7000,"restante":2943,"fechaprox":"2027-04-01","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba 106","modelo":"16x14","ultimacambio":"2026-08-04","funcionado":2591,"detenido":250,"plan":7000,"restante":4409,"fechaprox":"2027-06-01","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba 411","modelo":"20x18","ultimacambio":"2026-10-19","funcionado":878,"detenido":140,"plan":7000,"restante":6122,"fechaprox":"2027-08-12","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba 412","modelo":"20x18","ultimacambio":"2026-06-16","funcionado":2072,"detenido":1944,"plan":7000,"restante":4928,"fechaprox":"2027-06-23","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba 413","modelo":"20x18","ultimacambio":"2026-10-01","funcionado":1101,"detenido":349,"plan":7000,"restante":5899,"fechaprox":"2027-08-02","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba 421","modelo":"10x8","ultimacambio":"2026-06-01","funcionado":3813,"detenido":564,"plan":7000,"restante":3187,"fechaprox":"2027-04-11","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"Bomba 422","modelo":"10x8","ultimacambio":"2026-01-26","funcionado":5266,"detenido":2136,"plan":7000,"restante":1734,"fechaprox":"2027-02-10","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"Bomba 423","modelo":"10x8","ultimacambio":"2026-08-20","funcionado":1341,"detenido":1116,"plan":7000,"restante":5659,"fechaprox":"2027-07-23","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA E-441","modelo":"16x14","ultimacambio":"2024-12-22","funcionado":13241,"detenido":3760,"plan":12000,"restante":-1241,"fechaprox":"2026-10-09","estado":"PROGRAMAR","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA E-442","modelo":"16x14","ultimacambio":"2025-05-01","funcionado":8761,"detenido":5119,"plan":12000,"restante":3239,"fechaprox":"2027-04-13","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"BOMBA E-443","modelo":"16x14","ultimacambio":"2025-05-26","funcionado":10424,"detenido":2856,"plan":12000,"restante":1576,"fechaprox":"2027-02-03","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-1","modelo":"14x12","ultimacambio":"2026-04-25","funcionado":2120,"detenido":1748,"plan":7000,"restante":4880,"fechaprox":"2027-06-21","estado":"OK","estadoactual":"LISTO"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-2","modelo":"14x12","ultimacambio":"2026-02-26","funcionado":3306,"detenido":3350,"plan":7000,"restante":3694,"fechaprox":"2027-05-02","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-3","modelo":"14x12","ultimacambio":"2026-06-21","funcionado":1222,"detenido":857,"plan":7000,"restante":5778,"fechaprox":"2027-07-28","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-5","modelo":"14x12","ultimacambio":"2025-06-21","funcionado":3205,"detenido":9448,"plan":7000,"restante":3795,"fechaprox":"2027-05-07","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-6","modelo":"14x12","ultimacambio":"2025-10-21","funcionado":5373,"detenido":4356,"plan":7000,"restante":1627,"fechaprox":"2027-02-05","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-7","modelo":"14x12","ultimacambio":"2026-06-25","funcionado":2876,"detenido":925,"plan":7000,"restante":4124,"fechaprox":"2027-05-20","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-8","modelo":"14x12","ultimacambio":"2026-06-25","funcionado":318,"detenido":3482,"plan":7000,"restante":6682,"fechaprox":"2027-09-04","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-9","modelo":"14x12","ultimacambio":"2026-05-19","funcionado":612,"detenido":4076,"plan":7000,"restante":6388,"fechaprox":"2027-08-23","estado":"OK","estadoactual":"DETENIDA"},{"hoja":"Bombas Horizontales","desc":"BOMBA G-10","modelo":"14x12","ultimacambio":"2026-09-09","funcionado":1698,"detenido":279,"plan":7000,"restante":5302,"fechaprox":"2027-07-08","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA PISCINA 1","modelo":"8x8","ultimacambio":"2026-11-11","funcionado":179,"detenido":286,"plan":7000,"restante":6821,"fechaprox":"2027-09-10","estado":"OK","estadoactual":"OPERANDO"},{"hoja":"Bombas Horizontales","desc":"BOMBA PISCINA 2","modelo":"8x8","ultimacambio":"2026-03-30","funcionado":3840,"detenido":2049,"plan":7000,"restante":3160,"fechaprox":"2027-04-10","estado":"OK","estadoactual":"DETENIDA"}];
+const CAMBIOS_ANIO = {"anio":2026,"fuente":"Colores de la columna Descripción en la planilla del 30/11/2026 (azul = 3, verde = 2, salmón = 1)","conteo":{"Bomba B1":3,"Bomba B2":1,"Bomba B3":1,"Bomba E1":0,"Bomba E2":0,"Bomba E3":1,"Bomba L1":1,"Bomba L2":1,"Bomba K2":0,"Bomba K3":1,"Bomba J3":2,"Bomba J4":1,"Bomba I1":1,"Bomba I2":1,"Bomba I3":2,"Bomba H1":1,"Bomba H2":2,"Bomba H3":1,"Bomba H4":0,"Bomba 101":0,"Bomba 102":0,"Bomba 105":1,"Bomba 106":1,"Bomba 411":1,"Bomba 412":1,"Bomba 413":2,"Bomba 421":1,"Bomba 422":1,"Bomba 423":1,"BOMBA E-441":0,"BOMBA E-442":0,"BOMBA E-443":0,"BOMBA G-1":1,"BOMBA G-2":1,"BOMBA G-3":2,"BOMBA G-5":0,"BOMBA G-6":0,"BOMBA G-7":1,"BOMBA G-8":1,"BOMBA G-9":1,"BOMBA G-10":1,"BOMBA PISCINA 1":2,"BOMBA PISCINA 2":1,"Bba Vertical 1":1,"Bba Vertical 2":1,"Bba Vertical 3":0,"Bba Vertical 4":1,"Bba Vertical 5":1,"Bba Vertical 6":0,"Bba Vertical 7":1,"Bba Vertical 8":1,"Bba Vertical 9":0,"Bba Vertical 10":1,"Bba Vertical 11":0},"registro":[{"fecha":"2026-09-23","equipo":"Bomba E2","horas":null,"plan":7000,"nota":"Estaba en PROGRAMAR; sin lectura previa"},{"fecha":"2026-10-01","equipo":"Bomba 413","horas":null,"plan":7000,"nota":"Sin lectura previa"},{"fecha":"2026-10-02","equipo":"Molino Repaso 24","horas":12757,"plan":12000,"nota":""},{"fecha":"2026-10-09","equipo":"Bba Vertical 5","horas":null,"plan":8760,"nota":"Sin lectura previa"},{"fecha":"2026-10-13","equipo":"Bomba H1","horas":6923,"plan":7000,"nota":""},{"fecha":"2026-10-18","equipo":"BOMBA PISCINA 1","horas":null,"plan":7000,"nota":"Sin lectura previa"},{"fecha":"2026-10-19","equipo":"Bomba 411","horas":4961,"plan":7000,"nota":""},{"fecha":"2026-10-22","equipo":"Bomba B1","horas":5936,"plan":7000,"nota":"Unidad instalada el 01/02/2026"},{"fecha":"2026-10-26","equipo":"Bomba H3","horas":2780,"plan":7000,"nota":""},{"fecha":"2026-10-31","equipo":"Bomba H2","horas":2048,"plan":7000,"nota":"Unidad instalada el 12/06/2026"},{"fecha":"2026-10-31","equipo":"Bba Vertical 9","horas":7028,"plan":8760,"nota":"Se instaló la Hazleton que salió de la Vertical 10"},{"fecha":"2026-10-31","equipo":"Bba Vertical 10","horas":3628,"plan":8760,"nota":"Su Hazleton pasó a la Vertical 9"},{"fecha":"2026-11-02","equipo":"Molino Vertical 1","horas":3701,"plan":3500,"nota":""},{"fecha":"2026-11-11","equipo":"BOMBA PISCINA 1","horas":184,"plan":7000,"nota":"Unidad instalada el 18/10/2026"},{"fecha":"2026-11-23","equipo":"Bomba B1","horas":9,"plan":7000,"nota":"Unidad instalada el 22/10/2026"}]};
 const LAST_READING = "2026-11-30";
 
 function fmtDate(iso){
@@ -752,6 +851,7 @@ function setTab(name){
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected", t.dataset.tab===name));
   document.getElementById("tab-resumen").hidden = name!=="resumen";
   document.getElementById("tab-planilla").hidden = name!=="planilla";
+  document.getElementById("tab-cambios").hidden = name!=="cambios";
   try{ localStorage.setItem("hor_tab", name); }catch(_){}
 }
 document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click", ()=>setTab(t.dataset.tab)));
@@ -812,8 +912,40 @@ function irAPlanilla(e){
 renderAlerta();
 renderFiltros();
 renderPlanilla();
-try{ const t = localStorage.getItem("hor_tab"); if(t==="planilla") setTab("planilla"); }catch(_){}
+try{ const t = localStorage.getItem("hor_tab"); if(t==="planilla"||t==="cambios") setTab(t); }catch(_){}
 document.getElementById("cuadroFiltro").addEventListener("input", (e)=> renderCuadro(e.target.value));
+
+/* ---------- Cambios en el año ---------- */
+function renderCambios(){
+  const C = CAMBIOS_ANIO, cnt = d => C.conteo[d];
+  document.getElementById("cbAnio").textContent = C.anio;
+  const eq = EQUIPOS.filter(e=>cnt(e.desc)!==undefined);
+  const n = k => eq.filter(e=>cnt(e.desc)===k).length;
+  const tot = eq.length;
+  document.getElementById("cbKpis").innerHTML = [
+    ["3 cambios en el año", n(3), "c3line", "azul en la planilla"],
+    ["2 cambios", n(2), "c2line", "verde en la planilla"],
+    ["1 cambio", n(1), "c1line", "salmón en la planilla"],
+    ["Sin cambios", n(0), "c0line", `de ${tot} bombas`]
+  ].map(([l,v,c,s])=>`<div class="kpi ${c}"><div class="label">${l}</div><div class="value">${v}</div><div class="sub">${s}</div></div>`).join("");
+  const conC = eq.filter(e=>cnt(e.desc)>0).sort((a,b)=>cnt(b.desc)-cnt(a.desc) || (b.funcionado/b.plan)-(a.funcionado/a.plan));
+  document.getElementById("cbBars").innerHTML = conC.map(e=>{
+    const k = cnt(e.desc), p = Math.max(0, Math.min(100, Math.round(100*e.funcionado/e.plan)));
+    return `<div class="cb-row"><div class="nm">${esc(e.desc)}<small>${esc(lineaLabel(e.hoja))} · ${k} ${k===1?"cambio":"cambios"}</small></div>
+      <div class="cb-bar n${k}" title="${k} cambios en ${C.anio}"><i></i><i></i><i></i></div>
+      <div class="cb-life">${e.funcionado.toLocaleString("es-CL")} de ${e.plan.toLocaleString("es-CL")} h · desde ${fmtCorta(e.ultimacambio)}<div class="track"><b style="width:${p}%"></b></div></div></div>`;
+  }).join("");
+  const reg = [...C.registro].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  document.getElementById("cbReg").innerHTML = reg.map(r=>{
+    if(r.horas==null) return `<tr><td>${fmtCorta(r.fecha)}</td><td style="white-space:nowrap"><b>${esc(r.equipo)}</b></td><td>—</td><td style="color:var(--ink-3)">sin dato</td><td>${esc(r.nota)}</td></tr>`;
+    const pc = Math.round(100*r.horas/r.plan), cls = pc>=90?"hi":pc>=50?"mid":"lo";
+    return `<tr><td>${fmtCorta(r.fecha)}</td><td style="white-space:nowrap"><b>${esc(r.equipo)}</b></td><td>${r.horas.toLocaleString("es-CL")} h</td>
+      <td><div class="pct ${cls}"><div class="track"><b style="width:${Math.min(100,pc)}%"></b></div>${pc}%</div></td><td>${esc(r.nota)}</td></tr>`;
+  }).join("");
+  const conDato = reg.filter(r=>r.horas!=null), cortos = conDato.filter(r=>r.horas/r.plan<0.5).length;
+  document.getElementById("cbFuente").textContent = `Fuente del conteo: ${C.fuente}. De ${conDato.length} cambios con dato, ${cortos} se hicieron antes de llegar a la mitad del plan.`;
+}
+renderCambios();
 /* ---------- Botón Descargar Excel ---------- */
 (function(){
   const btn = document.getElementById("btnExcel");
